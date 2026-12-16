@@ -1,0 +1,16 @@
+# The Grafana base image (Dockerfile FROM): only new digests of the same tag (rebuilt upstream images); new Grafana
+# versions are taken by hand after reading the release notes (.github/workflows/upstream.yml goes red). And the
+# GitHub Actions.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: grafana/grafana
+        update-types: [version-update:semver-major, version-update:semver-minor, version-update:semver-patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
