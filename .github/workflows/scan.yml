@@ -32,28 +32,39 @@ jobs:
       fail-fast: false
       matrix:
         platform: [linux/amd64, linux/arm64]
+    env:
+      TRIVY_USERNAME: ${{ github.actor }}
+      TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      IMAGE: ghcr.io/${{ github.repository }}:latest
+      PLATFORM: ${{ matrix.platform }}
     steps:
-      - name: trivy (SARIF for the Security tab)
+      # image.yml creates a git tag with every published release: no tag yet means nothing was published (a release
+      # blocked by the trivy gate of test.yml), so there is no image to scan and the run stays green
+      - name: is an image published?
+        id: published
         env:
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-          IMAGE: ghcr.io/${{ github.repository }}:latest
-          PLATFORM: ${{ matrix.platform }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(gh api "repos/$GITHUB_REPOSITORY/tags?per_page=1" --jq '.[0].name // empty')" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=no image::no release published yet, nothing to scan"
+            echo "yes=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: trivy (SARIF for the Security tab)
+        if: steps.published.outputs.yes == 'true'
         run: |
           docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD -v "$PWD:/out" \
             aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 \
             image --image-src remote --platform "$PLATFORM" --scanners vuln,secret --no-progress \
             --format sarif --output /out/trivy.sarif "$IMAGE"
-      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      - if: steps.published.outputs.yes == 'true'
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: trivy.sarif
           category: trivy-${{ matrix.platform }}
       - name: trivy (fail on HIGH, CRITICAL)
-        env:
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-          IMAGE: ghcr.io/${{ github.repository }}:latest
-          PLATFORM: ${{ matrix.platform }}
+        if: steps.published.outputs.yes == 'true'
         run: |
           docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD \
             aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 \
