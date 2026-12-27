@@ -21,7 +21,7 @@ whose fixed versions are already in Alpine; the image is only rebuilt with them 
 
 ## Tags
 
-- `<version>-sec` (e.g. `13.4.0-sec`), `<version>-sec-r<n>` for a rebuild of the same Grafana version with changes
+- `<version>-sec` (e.g. `13.4.1-sec`), `<version>-sec-r<n>` for a rebuild of the same Grafana version with changes
   here (see [CHANGELOG.md](CHANGELOG.md)); pin it with its digest;
 - `latest` and `sha-<commit>` from `main`; `weekly-<date>` from the weekly rebuild (current Alpine packages).
 
@@ -30,7 +30,7 @@ whose fixed versions are already in Alpine; the image is only rebuilt with them 
 ```yaml
 services:
   grafana:
-    image: ghcr.io/extoor/grafana-rebuild:13.4.0-sec@sha256:<digest>
+    image: ghcr.io/extoor/grafana-rebuild:13.4.1-sec@sha256:<digest>
     volumes:
       - ./grafana:/var/lib/grafana          # owned by 472
     read_only: true
