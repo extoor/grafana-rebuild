@@ -3,7 +3,7 @@
 # Nothing else changes: same entrypoint (/run.sh), same user (472), same settings. Added: a HEALTHCHECK on
 # /api/health (port 3000, Grafana's default; with another GF_SERVER_HTTP_PORT set the compose health check instead).
 # The weekly rebuild (image.yml) picks up newer Alpine packages; Dependabot proposes new upstream digests and versions.
-FROM docker.io/grafana/grafana:13.4.0-slim@sha256:d9396b0512fbc30b7512e230982ca9be6462c4db0da3fa541da7f8b346ac82e2
+FROM docker.io/grafana/grafana:13.4.1-slim@sha256:71d6021847b5a4699e9cc1559a90325e978189fff475cd5008d8e7be248dfe91
 
 USER root
 RUN apk upgrade --no-cache

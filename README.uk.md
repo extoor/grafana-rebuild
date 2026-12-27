@@ -21,7 +21,7 @@
 
 ## Теги
 
-- `<version>-sec` (наприклад `13.4.0-sec`), `<version>-sec-r<n>` для перезбирання тієї самої версії Grafana зі
+- `<version>-sec` (наприклад `13.4.1-sec`), `<version>-sec-r<n>` для перезбирання тієї самої версії Grafana зі
   змінами тут (див. [CHANGELOG.md](CHANGELOG.md)); закріплюйте разом із digest;
 - `latest` і `sha-<commit>` з `main`; `weekly-<date>` з щотижневого перезбирання (поточні пакети Alpine).
 
@@ -30,7 +30,7 @@
 ```yaml
 services:
   grafana:
-    image: ghcr.io/extoor/grafana-rebuild:13.4.0-sec@sha256:<digest>
+    image: ghcr.io/extoor/grafana-rebuild:13.4.1-sec@sha256:<digest>
     volumes:
       - ./grafana:/var/lib/grafana          # owned by 472
     read_only: true
